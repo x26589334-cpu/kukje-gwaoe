@@ -25,12 +25,16 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - name: 빌드 (빈 틀을 따로 챙긴 뒤 미리 렌더링)
+        run: |
+          npx vite build
+          cp dist/index.html "$RUNNER_TEMP/shell.html"
+          node scripts/prerender.mjs
       - name: Pages 용 마무리
         run: |
           cd dist
           # 미리 렌더링 안 된 주소는 빈 틀(SPA)로 받는다
-          cp __shell.html 404.html
+          cp "$RUNNER_TEMP/shell.html" 404.html
           # /about 을 /about/ 로 넘기지 않고 바로 열리게: about/index.html -> about.html
           find . -mindepth 2 -name index.html | while read -r f; do
             d=$(dirname "$f"); cp "$f" "$d.html"
