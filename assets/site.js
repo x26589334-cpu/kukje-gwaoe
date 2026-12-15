@@ -4,9 +4,9 @@
 (function () {
   "use strict";
 
-  /* ───── 설정: 상담 신청·방문 알림이 가는 곳 ───── */
+  /* ───── 설정: 상담 신청이 가는 곳 = 우리 허브(구글 시트 "웹 문의"). 탭은 허브의 TAB_OF 표가 사이트 이름으로 정한다 ───── */
   var ENDPOINT =
-    "https://script.google.com/macros/s/AKfycbwOqTTLkqZ_frFyT6N0QcjYZT3jsG0puhq9wRmrQSPxhFgn0fXET3AoGVj4PiHMNHcg/exec";
+    "https://script.google.com/macros/s/AKfycbznAb0ZOODlNp-ckR5fvkqtVQijwuJ9Gl0G4KxDrfp-K7zM4fcfMMp5qDhAbwNkvYQG/exec";
   var SITE = "국제학교전문과외";
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -21,12 +21,17 @@
     });
   }
   function post(data) {
-    return fetch(ENDPOINT, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify(data),
-    });
+    var p = new URLSearchParams();
+    p.set("sheet", "인수사이트");
+    p.set("사이트", SITE);
+    p.set("_form", "상담신청");
+    p.set("이름", data.name || "");
+    p.set("연락처", data.phone || "");
+    p.set("학년", data.grade || "");
+    p.set("과목", data.subject || "");
+    p.set("내용", data.message || "");
+    p.set("신청페이지", location.href);
+    return fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: p });
   }
   function smoothTo(hash) {
     var t;
@@ -187,7 +192,7 @@
       var note = form.elements.note.value.trim();
       if (!name || !phone) return err("학생 이름과 연락처를 입력해주세요.");
       err("");
-      post({ site: SITE, name: name, phone: phone, grade: grade, subject: subject, message: note || "(없음)" })
+      post({ name: name, phone: phone, grade: grade, subject: subject, message: note || "(없음)" })
         .catch(function () {});
       step(3);
     });
@@ -240,7 +245,7 @@
         if (form.elements.preferred_date)
           message = "[희망일: " + (val("preferred_date") || "-") + " " + (val("preferred_time") || "-") + "] " + message;
 
-        post({ site: SITE, name: name, phone: phone, grade: grade, subject: subjects.join(", "), message: message })
+        post({ name: name, phone: phone, grade: grade, subject: subjects.join(", "), message: message })
           .then(function () { busy(false); show("success", okMsg); form.reset(); })
           .catch(function () { busy(false); show("error", "일시적인 오류입니다. 잠시 후 다시 시도해주세요."); });
       });
@@ -446,49 +451,13 @@
     }
   }
 
-  /* ───── 9. 방문 알림 (방문 직후 1번 + 30초 머물면 1번) ───── */
+  /* ───── 9. 방문알림(텔레그램) — 방문·전화버튼·폼 신호를 우리 방문알림 방으로. 본문은 Worker 가 내려준다 (사이트관리/도구/방문알림) ───── */
   function initVisit() {
     if (navigator.webdriver) return;
-    function source() {
-      var utm = new URLSearchParams(location.search).get("utm_source");
-      if (utm) return utm;
-      if (document.referrer) {
-        try { return new URL(document.referrer).hostname; } catch (e) { return document.referrer; }
-      }
-      return "다이렉트";
-    }
-    function device() {
-      var ua = navigator.userAgent;
-      var mobile = /Mobi|Android|iPhone|iPad/i.test(ua);
-      var os = /Android/i.test(ua) ? "안드로이드" : /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "Windows" : /Mac/i.test(ua) ? "Mac" : "기타";
-      return (mobile ? "모바일" : "데스크톱") + "(" + os + ")";
-    }
-    function send(stage, extra) {
-      var p = {
-        type: "visit_alert", stage: stage, site: SITE, title: document.title,
-        path: location.pathname + location.search, source: source(), device: device(),
-        ts: new Date().toISOString(),
-      };
-      for (var k in extra) p[k] = extra[k];
-      post(p).catch(function () {});
-    }
-    fetch("https://get.geojs.io/v1/ip/geo.json")
-      .then(function (r) { return r.json(); })
-      .then(function (g) { return (g && (g.city || g.region)) || ""; })
-      .catch(function () { return ""; })
-      .then(function (loc) {
-        send("visit", { location: loc });
-        var elapsed = 0, last = Date.now();
-        var timer = setInterval(function () {
-          if (document.visibilityState === "visible") elapsed += (Date.now() - last) / 1000;
-          last = Date.now();
-          if (elapsed >= 30) {
-            clearInterval(timer);
-            send("interest", { location: loc, duration: Math.round(elapsed) });
-          }
-        }, 2000);
-        document.addEventListener("visibilitychange", function () { last = Date.now(); });
-      });
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://visit-alim.nado-sites.workers.dev/v.js";
+    document.head.appendChild(s);
   }
 
   function start() {
