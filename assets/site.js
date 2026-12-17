@@ -166,6 +166,7 @@
       });
     }
 
+    $$("[data-modal-open]").forEach(function (b) { b.addEventListener("click", function () { step(1); modal.style.display = ""; }); });
     modal.addEventListener("click", function (e) {
       if (e.target === modal) return close();
       var t = e.target.closest("[data-modal-close],[data-subject],[data-grade],[data-modal-back]");

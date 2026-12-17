@@ -1,0 +1,29 @@
+/* 사이트관리/도구/인수학교/화면고침.js 가 만듦 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body,button,input,select,textarea,td,th{word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+.logo,.nav-cta{white-space:nowrap}
+.nav-cta{flex-shrink:0}
+.checkpoint-grid a{min-width:0}
+.btn-primary,.btn-ghost{text-align:center;justify-content:center}
+@media(max-width:640px){
+.cat-grid,.process-grid,.fact-grid,.level-grid,.compare-grid{grid-template-columns:1fr!important}
+.checkpoint-grid{grid-template-columns:1fr!important}
+.checkpoint-grid[style]{grid-template-columns:1fr 1fr!important}
+.cat-card{padding:20px}
+.cat-card h3{font-size:17px}
+.cat-card p,.point-card p,.grade-card p,.review-card p,.news-card p,.faq-a p,.num-item p{font-size:14.5px}
+.hero-row span,.subject-mini-item{font-size:13.5px}
+.form-note,.cat-tag,.grade-tag,.course-tag{font-size:12px}
+}
+@media(max-width:380px){
+.logo{font-size:16.5px;gap:7px}
+.nav-right{gap:6px}
+.logo-mark{width:32px;height:32px;font-size:14px}
+.nav-cta{padding-left:12px;padding-right:12px;font-size:12.5px}
+}
+.font-heading,h1,h2,h3,footer .flogo{font-family:"Noto Sans KR",system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.02em}
+.flex-1{min-width:0}
+.kg-pick{display:inline-flex;margin-top:12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);color:#fff;background:transparent;padding:14px 26px;font-size:15px;font-weight:600;cursor:pointer}
+@media(max-width:640px){.rounded-xl .font-heading.text-2xl,.rounded-xl .font-heading.text-3xl{font-size:20px;line-height:1.3}}
