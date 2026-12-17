@@ -5,3 +5,4 @@ Allow: /trial
 Allow: /news
 Allow: /news/*
 Sitemap: https://kukje-gwaoe.co.kr/sitemap.xml
+#DaumWebMasterTool:1954fd2109f7d1406acafa9215bc49c0a80efeb00f8ea32061a1d44cea84a21b:NL+/hHI9BCi+CkEzk7qTug==
